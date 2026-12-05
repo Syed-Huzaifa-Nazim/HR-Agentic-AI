@@ -15,6 +15,14 @@ import {
 import { PublicLayout } from '../../layouts/PublicLayout';
 import { Badge, Button, GlassCard, Input, TextArea } from '../../components/ui/Glass';
 import { StaggerGrid, StaggerItem } from '../../components/ui/Motion';
+import {
+  BeforeAfterInfographic,
+  BiasShieldInfographic,
+  ClaimRulesInfographic,
+  KeyNumbersStrip,
+  TokenEconomyInfographic,
+  WorkflowPipelineInfographic,
+} from '../../components/infographics/PublicInfographics';
 
 export const HomePage: React.FC = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -41,7 +49,7 @@ export const HomePage: React.FC = () => {
 
   return (
     <PublicLayout>
-      <div className="max-w-6xl mx-auto px-4 pt-10 space-y-20">
+      <div className="max-w-6xl mx-auto px-4 pt-10 space-y-16">
         {/* Hero */}
         <section className="grid lg:grid-cols-2 gap-10 items-center">
           <div className="space-y-6">
@@ -176,36 +184,25 @@ export const HomePage: React.FC = () => {
           </GlassCard>
         </section>
 
-        {/* How it works */}
-        <section className="space-y-6">
-          <div className="text-center space-y-2">
-            <Badge tone="info">Workflow</Badge>
-            <h2 className="text-2xl md:text-3xl font-bold text-strong">How It Works in 4 Steps</h2>
-          </div>
-          <StaggerGrid className="grid md:grid-cols-4 gap-4">
-            {[
-              { step: '01', title: 'Upload Resume & JD', desc: 'Parse PDF/DOCX once into structured claims and redacted evaluation views.' },
-              { step: '02', title: 'Generate Plan & Link', desc: 'Prioritize top unverified claims and JD gaps; send a single-use expiring link.' },
-              { step: '03', title: 'Adaptive AI Interview', desc: 'Candidate chats with transparent AI disclosure; follow-ups adapt per answer.' },
-              { step: '04', title: 'Auditable Report', desc: 'Deterministic Python scoring with verbatim quotes and human decision controls.' },
-            ].map((item) => (
-              <StaggerItem key={item.step}>
-                <GlassCard strong interactive className="h-full space-y-2.5">
-                  <span className="inline-flex px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-gradient-to-r from-sky-500 to-yellow-400 text-slate-950 shadow-sm">
-                    {item.step}
-                  </span>
-                  <h3 className="font-semibold text-strong">{item.title}</h3>
-                  <p className="text-sm text-body">{item.desc}</p>
-                </GlassCard>
-              </StaggerItem>
-            ))}
-          </StaggerGrid>
-        </section>
+        {/* Memorable Numbers Strip */}
+        <KeyNumbersStrip />
 
-        {/* Core Features */}
+        {/* Problem vs Solution Infographic */}
+        <BeforeAfterInfographic />
+
+        {/* Connected 4-Stage Pipeline Infographic */}
+        <WorkflowPipelineInfographic />
+
+        {/* Interactive Deterministic Claim Truth Infographic */}
+        <ClaimRulesInfographic />
+
+        {/* Bias-Minimized Shield Infographic */}
+        <BiasShieldInfographic />
+
+        {/* Core Features Grid */}
         <section className="space-y-6">
           <div className="text-center space-y-2">
-            <Badge tone="sun">Architecture</Badge>
+            <Badge tone="info">Architecture Pillars</Badge>
             <h2 className="text-2xl md:text-3xl font-bold text-strong">Built for Trust & Auditability</h2>
           </div>
           <StaggerGrid className="grid md:grid-cols-3 gap-5">
@@ -287,55 +284,50 @@ export const HomePage: React.FC = () => {
 
 export const FeaturesPage: React.FC = () => (
   <PublicLayout>
-    <div className="max-w-5xl mx-auto px-4 pt-12 space-y-8">
-      <div className="space-y-2">
-        <Badge tone="info">Capabilities</Badge>
-        <h1 className="text-3xl font-bold text-strong">Platform Features</h1>
+    <div className="max-w-6xl mx-auto px-4 pt-12 space-y-12">
+      <div className="text-center space-y-2 max-w-2xl mx-auto">
+        <Badge tone="sun">Visual Architecture</Badge>
+        <h1 className="text-3xl md:text-4xl font-bold text-strong">Platform Features at a Glance</h1>
+        <p className="text-sm text-body">
+          Explore the deterministic claim engine, token-efficient context slicing, and responsible AI privacy shield.
+        </p>
       </div>
-      <StaggerGrid className="grid md:grid-cols-2 gap-6">
-        {[
-          ['Claim Verification Map', 'Tracks every resume claim across UNVERIFIED, VERIFIED, WEAK, and Needs Clarification states with verbatim evidence.'],
-          ['Adaptive Screening Chat', 'Single-question turn flow that follows up on vague answers and asks clarifying questions before flagging inconsistencies.'],
-          ['Deterministic Scoring', 'Python computes all competency and overall scores directly from rubric evaluations so results are reproducible and auditable.'],
-          ['Token Management', '5-scope budget gating, rolling summaries, and shadow cost forecasting built for free-tier sustainability.'],
-        ].map(([t, d]) => (
-          <StaggerItem key={t}>
-            <GlassCard strong interactive className="h-full space-y-2">
-              <h2 className="font-semibold text-strong">{t}</h2>
-              <p className="text-sm text-body">{d}</p>
-            </GlassCard>
-          </StaggerItem>
-        ))}
-      </StaggerGrid>
+      <KeyNumbersStrip />
+      <ClaimRulesInfographic />
+      <TokenEconomyInfographic />
+      <BiasShieldInfographic />
     </div>
   </PublicLayout>
 );
 
 export const HowItWorksPage: React.FC = () => (
   <PublicLayout>
-    <div className="max-w-4xl mx-auto px-4 pt-12 space-y-6">
-      <h1 className="text-3xl font-bold text-strong">How ClaimVerify AI Works</h1>
-      <GlassCard strong className="space-y-4 text-sm text-body leading-relaxed">
-        <p>1. <strong className="text-strong">Parse Once:</strong> Resumes (PDF/DOCX) are validated via magic bytes, parsed in Python, and extracted once into structured claims plus a bias-minimized redacted profile.</p>
-        <p>2. <strong className="text-strong">Plan & Link:</strong> The planner ensures your top unverified claims and job description gaps are covered, then issues a single-use SHA-256-hashed candidate portal link.</p>
-        <p>3. <strong className="text-strong">Conduct & Verify:</strong> Candidates accept transparent AI disclosure, answer one question at a time, and every answer updates the Claim Verification Map under deterministic Python rules.</p>
-        <p>4. <strong className="text-strong">Audit & Decide:</strong> Recruiters review competency scores, low-evidence flags, and verbatim quotes before recording their own human hiring decision.</p>
-      </GlassCard>
+    <div className="max-w-6xl mx-auto px-4 pt-12 space-y-12">
+      <div className="text-center space-y-2 max-w-2xl mx-auto">
+        <Badge tone="info">Visual Blueprint</Badge>
+        <h1 className="text-3xl md:text-4xl font-bold text-strong">How ClaimVerify AI Works</h1>
+        <p className="text-sm text-body">
+          Every stage combines fast structured parsing with deterministic Python guardrails and human-in-the-loop control.
+        </p>
+      </div>
+      <WorkflowPipelineInfographic />
+      <BeforeAfterInfographic />
+      <ClaimRulesInfographic />
     </div>
   </PublicLayout>
 );
 
 export const PricingPage: React.FC = () => (
   <PublicLayout>
-    <div className="max-w-5xl mx-auto px-4 pt-12 space-y-8">
+    <div className="max-w-6xl mx-auto px-4 pt-12 space-y-12">
       <div className="text-center space-y-2">
         <Badge tone="sun">Transparent Quotas</Badge>
-        <h1 className="text-3xl font-bold text-strong">Simple, Transparent Plans</h1>
+        <h1 className="text-3xl md:text-4xl font-bold text-strong">Simple, Transparent Plans</h1>
         <p className="text-sm text-muted">MVP runs at $0/month. Paid tiers are coming soon.</p>
       </div>
       <StaggerGrid className="grid md:grid-cols-3 gap-6">
         {[
-          { name: 'Free MVP', price: '$0', desc: '300K monthly tokens, up to 100 resumes, full Claim Verification Map.', cta: 'Get Started', active: true },
+          { name: 'Free MVP', price: '$0', desc: '300K monthly tokens (~5-6 full interviews), up to 100 resumes, full Claim Verification Map.', cta: 'Get Started', active: true },
           { name: 'Growth', price: 'Coming Soon', desc: 'Zero-retention LLM tier, team workflows, PDF exports, higher quotas.', cta: 'Coming Soon', active: false },
           { name: 'Enterprise', price: 'Coming Soon', desc: 'SSO/SAML, ATS integrations, custom rubrics, self-hosted model support.', cta: 'Coming Soon', active: false },
         ].map((p) => (
@@ -358,18 +350,24 @@ export const PricingPage: React.FC = () => (
           </StaggerItem>
         ))}
       </StaggerGrid>
+      <TokenEconomyInfographic />
     </div>
   </PublicLayout>
 );
 
 export const AboutPage: React.FC = () => (
   <PublicLayout>
-    <div className="max-w-4xl mx-auto px-4 pt-12 space-y-4">
-      <h1 className="text-3xl font-bold text-strong">About ClaimVerify AI</h1>
-      <GlassCard strong className="space-y-3 text-sm text-body leading-relaxed">
-        <p>ClaimVerify AI was built to make first-round technical and behavioral screening fairer, faster, and strictly grounded in evidence.</p>
-        <p>Instead of opaque black-box AI scores, every rating and claim status links directly to the candidate’s own words — empowering human recruiters to make confident, informed decisions.</p>
-      </GlassCard>
+    <div className="max-w-6xl mx-auto px-4 pt-12 space-y-12">
+      <div className="text-center space-y-3 max-w-2xl mx-auto">
+        <Badge tone="info">Our Mission</Badge>
+        <h1 className="text-3xl md:text-4xl font-bold text-strong">Making First-Round Screening Fair & Auditable</h1>
+        <p className="text-sm text-body">
+          Instead of opaque black-box AI scores, every rating and claim status links directly to the candidate’s own words — empowering human recruiters to decide with confidence.
+        </p>
+      </div>
+      <KeyNumbersStrip />
+      <BiasShieldInfographic />
+      <BeforeAfterInfographic />
     </div>
   </PublicLayout>
 );
