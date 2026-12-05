@@ -4,10 +4,10 @@ import { MemoryRouter } from 'react-router-dom';
 import { ClaimMap } from '../claims/ClaimMap';
 import { ScoreRing } from '../ui/Glass';
 import { ThemeProvider, ToastProvider } from '../../context/ToastContext';
-import { HomePage } from '../../pages/public/PublicPages';
+import { FeaturesPage, HomePage, HowItWorksPage, PricingPage } from '../../pages/public/PublicPages';
 import type { ClaimItem } from '../../types/api';
 
-describe('ClaimMap component', () => {
+describe('ClaimMap & Infographic Pages', () => {
   it('renders all four claim states and expands evidence trail', () => {
     const claims: ClaimItem[] = [
       {
@@ -68,7 +68,7 @@ describe('ClaimMap component', () => {
     expect(screen.getByText('Verified personal ownership')).toBeInTheDocument();
   });
 
-  it('renders landing page hero, interactive claim preview toggle, ScoreRing, and FAQ safely', async () => {
+  it('renders landing page hero, infographics, interactive claim toggles, and FAQ', async () => {
     render(
       <MemoryRouter>
         <ThemeProvider>
@@ -80,11 +80,38 @@ describe('ClaimMap component', () => {
       </MemoryRouter>
     );
     expect(screen.getByText(/Verify resume claims with/i)).toBeInTheDocument();
+    expect(screen.getByText(/From Black-Box Guesswork to Quoted Proof/i)).toBeInTheDocument();
+    expect(screen.getByText(/How Python Enforces Claim Truth/i)).toBeInTheDocument();
+    expect(screen.getByText(/Bias-Minimized Evaluation Shield/i)).toBeInTheDocument();
     expect(screen.getByText(/Frequently Asked Questions/i)).toBeInTheDocument();
     expect(screen.getByText('86')).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole('button', { name: /Thin Claims/i }));
     await waitFor(() => {
       expect(screen.getByText(/Managed Kubernetes clusters/i)).toBeInTheDocument();
     });
+
+    fireEvent.click(screen.getByRole('button', { name: /Clarification Guard/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Two-Step Fairness Protection/i)).toBeInTheDocument();
+    });
+  });
+
+  it('renders Features, HowItWorks, and Pricing pages with visual infographics', () => {
+    const wrap = (ui: React.ReactNode) => (
+      <MemoryRouter>
+        <ThemeProvider>
+          <ToastProvider>{ui}</ToastProvider>
+        </ThemeProvider>
+      </MemoryRouter>
+    );
+    const { rerender } = render(wrap(<FeaturesPage />));
+    expect(screen.getByText(/62% Fewer Tokens via Compact Turn Slices/i)).toBeInTheDocument();
+
+    rerender(wrap(<HowItWorksPage />));
+    expect(screen.getByText(/How Every Screening Runs in 4 Visual Stages/i)).toBeInTheDocument();
+
+    rerender(wrap(<PricingPage />));
+    expect(screen.getByText(/Token Budget Allocation Across Interview Lifecycle/i)).toBeInTheDocument();
   });
 });
