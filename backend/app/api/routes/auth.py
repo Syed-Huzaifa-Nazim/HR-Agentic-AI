@@ -14,7 +14,13 @@ from app.database.session import get_db
 from app.models.core import Profile
 from app.models.ledger import ActivityLog
 from app.schemas.api import CompleteRegistrationRequest, DevLoginRequest
-from app.services.auth_service import complete_registration, get_me_payload, get_or_sync_profile
+from app.services.auth_service import (
+    complete_registration,
+    get_me_payload,
+    get_or_sync_profile,
+    list_pending_invites,
+)
+from app.utils.ids import parse_uuid
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -25,7 +31,18 @@ def complete_company_registration(
     profile: Profile = Depends(get_current_profile),
     db: Session = Depends(get_db),
 ):
-    return complete_registration(db, profile=profile, company_name=body.company_name)
+    invite_company_id = parse_uuid(body.invite_company_id, "invitation") if body.invite_company_id else None
+    return complete_registration(
+        db,
+        profile=profile,
+        company_name=body.company_name,
+        invite_company_id=invite_company_id,
+    )
+
+
+@router.get("/invites")
+def pending_invites(profile: Profile = Depends(get_current_profile), db: Session = Depends(get_db)):
+    return {"items": list_pending_invites(db, profile=profile)}
 
 
 @router.get("/me")
