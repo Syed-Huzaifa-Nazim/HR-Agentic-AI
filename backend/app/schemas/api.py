@@ -7,7 +7,10 @@ from pydantic import BaseModel, EmailStr, Field
 
 # --- Auth & Membership ---
 class CompleteRegistrationRequest(BaseModel):
-    company_name: str = Field(..., min_length=2, max_length=80)
+    """Either create a new company (company_name) or join one via a pending invite (invite_company_id)."""
+
+    company_name: Optional[str] = Field(default=None, min_length=2, max_length=80)
+    invite_company_id: Optional[str] = Field(default=None, max_length=64)
 
 
 class DevLoginRequest(BaseModel):
