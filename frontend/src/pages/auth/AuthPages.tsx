@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { PublicLayout } from '../../layouts/PublicLayout';
 import { Badge, Button, GlassCard, Input } from '../../components/ui/Glass';
-import { authService } from '../../services/authService';
+import { authService, type PendingInvite } from '../../services/authService';
 import { isDevAuthEnabled, supabase } from '../../services/supabaseClient';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -88,9 +88,18 @@ export const LoginPage: React.FC = () => {
   );
 };
 
+const ROLE_LABELS: Record<PendingInvite['role'], string> = {
+  hr_manager: 'HR Manager',
+  recruiter: 'Recruiter',
+};
+
 export const SignUpPage: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const invitedEmail = searchParams.get('invited_email') ?? '';
+  const inviteCompanyId = searchParams.get('company_id') ?? '';
+  const isInvite = Boolean(invitedEmail && inviteCompanyId);
   const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(invitedEmail);
   const [password, setPassword] = useState('');
   const [companyName, setCompanyName] = useState('');
   const [doneMessage, setDoneMessage] = useState('');
@@ -105,8 +114,12 @@ export const SignUpPage: React.FC = () => {
     try {
       if (isDevAuthEnabled) {
         const me = await authService.devLogin(email, fullName);
-        if (me.memberships.length === 0 && companyName.trim()) {
-          await authService.completeRegistration(companyName.trim());
+        if (me.memberships.length === 0) {
+          if (isInvite) {
+            await authService.completeRegistration(undefined, inviteCompanyId);
+          } else if (companyName.trim()) {
+            await authService.completeRegistration(companyName.trim());
+          }
         }
         await refreshMe();
         navigate('/app/dashboard');
@@ -118,7 +131,11 @@ export const SignUpPage: React.FC = () => {
         options: { data: { full_name: fullName } },
       });
       if (error) throw error;
-      setDoneMessage('Check your email to confirm your account, then sign in to create your company.');
+      setDoneMessage(
+        isInvite
+          ? 'Check your email to confirm your account, then sign in to join your team.'
+          : 'Check your email to confirm your account, then sign in to create your company.'
+      );
     } catch (err: any) {
       pushToast(err.message || 'Sign-up failed', 'error');
     } finally {
@@ -134,15 +151,19 @@ export const SignUpPage: React.FC = () => {
           <div className="space-y-1">
             {isDevAuthEnabled && <Badge tone="sun">Local Dev Registration</Badge>}
             <h1 className="text-2xl font-bold text-strong">Create your account</h1>
-            <p className="text-sm text-muted">Launch evidence-linked screening for your hiring team.</p>
+            <p className="text-sm text-muted">
+              {isInvite
+                ? 'You have been invited to join a team. Create your account with the invited email to continue.'
+                : 'Launch evidence-linked screening for your hiring team.'}
+            </p>
           </div>
           {doneMessage ? (
             <p className="text-sm text-emerald-700 font-semibold">{doneMessage}</p>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <Input label="Full Name" required value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Sara Khan" />
-              <Input label="Work Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="sara@example.com" />
-              {isDevAuthEnabled ? (
+              <Input label="Work Email" type="email" required readOnly={isInvite} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="sara@example.com" />
+              {isDevAuthEnabled && isInvite ? null : isDevAuthEnabled ? (
                 <Input label="Company Name" required value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="Acme Labs" />
               ) : (
                 <Input label="Password (min 10 chars)" type="password" minLength={10} required value={password} onChange={(e) => setPassword(e.target.value)} />
@@ -164,17 +185,37 @@ export const SignUpPage: React.FC = () => {
 export const CompleteRegistrationPage: React.FC = () => {
   const [companyName, setCompanyName] = useState('');
   const [loading, setLoading] = useState(false);
+  const [invites, setInvites] = useState<PendingInvite[]>([]);
   const { refreshMe } = useAuth();
   const { pushToast } = useToast();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    let active = true;
+    authService
+      .pendingInvites()
+      .then((items) => {
+        if (active) setInvites(items);
+      })
+      .catch(() => {
+        // Invites are optional; fall back to the normal "create company" form.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const finish = async () => {
+    await refreshMe();
+    navigate('/app/dashboard');
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
       await authService.completeRegistration(companyName);
-      await refreshMe();
-      navigate('/app/dashboard');
+      await finish();
     } catch (err: any) {
       pushToast(err.message || 'Could not create company', 'error');
     } finally {
@@ -182,11 +223,40 @@ export const CompleteRegistrationPage: React.FC = () => {
     }
   };
 
+  const acceptInvite = async (invite: PendingInvite) => {
+    setLoading(true);
+    try {
+      await authService.completeRegistration(undefined, invite.company_id);
+      await finish();
+    } catch (err: any) {
+      pushToast(err.message || 'Could not join team', 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <PublicLayout>
-      <div className="max-w-md mx-auto px-4 pt-12">
+      <div className="max-w-md mx-auto px-4 pt-12 space-y-4">
+        {invites.length > 0 && (
+          <GlassCard strong className="space-y-3">
+            <h1 className="text-2xl font-bold text-strong">You have been invited</h1>
+            <p className="text-sm text-muted">Join an existing team instead of creating a new workspace.</p>
+            {invites.map((invite) => (
+              <div key={invite.company_id} className="flex items-center justify-between gap-3">
+                <div className="text-sm text-strong">
+                  <span className="font-semibold">{invite.company_name}</span>
+                  <span className="text-muted"> as {ROLE_LABELS[invite.role] ?? invite.role}</span>
+                </div>
+                <Button type="button" variant="primary" size="sm" disabled={loading} onClick={() => acceptInvite(invite)}>
+                  Join Team
+                </Button>
+              </div>
+            ))}
+          </GlassCard>
+        )}
         <GlassCard strong className="space-y-4">
-          <h1 className="text-2xl font-bold text-strong">Create your company</h1>
+          <h2 className="text-2xl font-bold text-strong">Create your company</h2>
           <p className="text-sm text-muted">Finish setup by naming your workspace.</p>
           <form onSubmit={submit} className="space-y-4">
             <Input label="Company Name" required minLength={2} maxLength={80} value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="Acme Recruiting" />
@@ -210,7 +280,7 @@ export const ForgotPasswordPage: React.FC = () => {
     try {
       if (!isDevAuthEnabled) {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/reset-password`,
+          redirectTo: ${window.location.origin}/reset-password,
         });
         if (error) throw error;
       }
