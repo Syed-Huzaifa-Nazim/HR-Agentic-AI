@@ -486,6 +486,4 @@ HR-Agentic-AI/
 | **Muhammad Basit Memon** | Team Member |
 | **Muhammad Unais** | Team Member |
 
-[![GitHub](https://img.shields.io/badge/GitHub-Syed--Huzaifa--Nazim-black?style=flat-square&logo=github)](https://github.com/Syed-Huzaifa-Nazim)
-
 ---
