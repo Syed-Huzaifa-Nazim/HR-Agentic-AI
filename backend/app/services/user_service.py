@@ -2,14 +2,17 @@ from __future__ import annotations
 
 import uuid
 from typing import Any, Dict, List
+from urllib.parse import urlencode
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.errors import ConflictError, ForbiddenError, NotFoundError
 from app.models.core import CompanyMember, Profile
+from app.models.invite import CompanyInvite
 from app.models.ledger import ActivityLog
+from app.utils.time import utcnow
 
 
 def list_team_members(db: Session, *, company_id: uuid.UUID) -> List[Dict[str, Any]]:
@@ -45,7 +48,8 @@ def invite_member(
     if actor_role == "hr_manager" and role == "owner":
         raise ForbiddenError("HR Manager cannot invite an owner")
 
-    existing_profile = db.scalar(select(Profile).where(Profile.email == email))
+    email = email.strip().lower()
+    existing_profile = db.scalar(select(Profile).where(func.lower(Profile.email) == email))
     if existing_profile:
         existing_mem = db.scalar(
             select(CompanyMember).where(
@@ -64,8 +68,21 @@ def invite_member(
         )
         db.add(member)
     else:
-        # MVP invite creates link; member joins on sign-up
-        invite_link = f"{get_settings().PORTAL_BASE_URL.rstrip('/')}/signup?invited_email={email}&company_id={company_id}&role={role}"
+        # No account yet: persist a pending invite. It is claimed when this email completes registration.
+        invite = db.scalar(
+            select(CompanyInvite).where(CompanyInvite.company_id == company_id, CompanyInvite.email == email)
+        )
+        if invite is None:
+            invite = CompanyInvite(company_id=company_id, email=email, role=role, status="pending", invited_by=actor_id)
+            db.add(invite)
+        else:
+            invite.role = role
+            invite.status = "pending"
+            invite.invited_by = actor_id
+            invite.created_at = utcnow()
+            invite.accepted_at = None
+        query = urlencode({"invited_email": email, "company_id": str(company_id), "role": role})
+        invite_link = f"{get_settings().PORTAL_BASE_URL.rstrip('/')}/signup?{query}"
         db.add(
             ActivityLog(
                 company_id=company_id,
