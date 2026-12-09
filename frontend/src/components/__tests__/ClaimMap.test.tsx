@@ -7,7 +7,7 @@ import { ThemeProvider, ToastProvider } from '../../context/ToastContext';
 import { FeaturesPage, HomePage, HowItWorksPage, PricingPage } from '../../pages/public/PublicPages';
 import type { ClaimItem } from '../../types/api';
 
-describe('ClaimMap & Infographic Pages', () => {
+describe('ClaimMap & Public Pages', () => {
   it('renders all four claim states and expands evidence trail', () => {
     const claims: ClaimItem[] = [
       {
@@ -68,7 +68,7 @@ describe('ClaimMap & Infographic Pages', () => {
     expect(screen.getByText('Verified personal ownership')).toBeInTheDocument();
   });
 
-  it('renders landing page hero, infographics, interactive claim toggles, and FAQ', async () => {
+  it('renders landing page hero, workflow, features, interactive FAQ, and score ring', async () => {
     render(
       <MemoryRouter>
         <ThemeProvider>
@@ -80,24 +80,23 @@ describe('ClaimMap & Infographic Pages', () => {
       </MemoryRouter>
     );
     expect(screen.getByText(/Verify resume claims with/i)).toBeInTheDocument();
-    expect(screen.getByText(/From Black-Box Guesswork to Quoted Proof/i)).toBeInTheDocument();
-    expect(screen.getByText(/How Python Enforces Claim Truth/i)).toBeInTheDocument();
-    expect(screen.getByText(/Bias-Minimized Evaluation Shield/i)).toBeInTheDocument();
-    expect(screen.getByText(/Frequently Asked Questions/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /How It Works in 4 Steps/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Built for Trust & Auditability/i })).toBeInTheDocument();
+    expect(screen.getByText('Deterministic Claim Rules')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Frequently Asked Questions/i })).toBeInTheDocument();
     expect(screen.getByText('86')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /Thin Claims/i }));
-    await waitFor(() => {
-      expect(screen.getByText(/Managed Kubernetes clusters/i)).toBeInTheDocument();
-    });
+    // First FAQ is open by default.
+    expect(screen.getAllByText(/Human recruiters make every hiring decision/i).length).toBeGreaterThan(0);
 
-    fireEvent.click(screen.getByRole('button', { name: /Clarification Guard/i }));
+    // Opening another FAQ reveals its answer.
+    fireEvent.click(screen.getByRole('button', { name: /What is the Claim Verification Map\?/i }));
     await waitFor(() => {
-      expect(screen.getByText(/Two-Step Fairness Protection/i)).toBeInTheDocument();
+      expect(screen.getAllByText(/always backed by verbatim quotes/i).length).toBeGreaterThan(0);
     });
   });
 
-  it('renders Features, HowItWorks, and Pricing pages with visual infographics', () => {
+  it('renders Features, HowItWorks, and Pricing pages', () => {
     const wrap = (ui: React.ReactNode) => (
       <MemoryRouter>
         <ThemeProvider>
@@ -106,12 +105,15 @@ describe('ClaimMap & Infographic Pages', () => {
       </MemoryRouter>
     );
     const { rerender } = render(wrap(<FeaturesPage />));
-    expect(screen.getByText(/62% Fewer Tokens via Compact Turn Slices/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Platform Features/i })).toBeInTheDocument();
+    expect(screen.getByText('Token Management')).toBeInTheDocument();
 
     rerender(wrap(<HowItWorksPage />));
-    expect(screen.getByText(/How Every Screening Runs in 4 Visual Stages/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /How ClaimVerify AI Works/i })).toBeInTheDocument();
+    expect(screen.getByText(/Parse Once:/i)).toBeInTheDocument();
 
     rerender(wrap(<PricingPage />));
-    expect(screen.getByText(/Token Budget Allocation Across Interview Lifecycle/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Simple, Transparent Plans/i })).toBeInTheDocument();
+    expect(screen.getByText('Free MVP')).toBeInTheDocument();
   });
 });
