@@ -1,6 +1,6 @@
 # 🧾 ClaimVerify AI — Evidence-Linked HR Screening Platform
 
-A multi-tenant **HR SaaS** that runs the first round of candidate screening with an **adaptive AI interviewer**. ClaimVerify AI reads a candidate's resume, extracts the claims worth checking, plans a tailored interview, and then tracks every claim on a **Live Claim Verification Map**, each status backed by a verbatim quote from the candidate's own answers.
+A multi tenant **HR SaaS** that runs the first round of candidate screening with an **adaptive AI interviewer**. ClaimVerify AI reads a candidate's resume, extracts the claims worth checking, plans a tailored interview, and then tracks every claim on a **Live Claim Verification Map**, each status backed by a verbatim quote from the candidate's own answers.
 
 > **Status:** MVP (v1.0.0). Runs fully offline in local dev mode with a fake AI provider, so no paid keys are needed for testing.
 >
